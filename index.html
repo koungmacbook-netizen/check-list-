@@ -130,7 +130,8 @@ const me=()=>auth.currentUser.email.split('@')[0];
 const pre=()=>S.cb=='mgm'?'':S.cb+'~';
 const bn=()=>(S.br.find(b=>b.id==S.cb)||S.br[0]).name;
 let adding=0;
-const brHtml=()=>role!='all'?'':adding?`<input type="text" id="nb" placeholder="ชื่อสาขาใหม่"><button data-a="as">บันทึก</button><button data-a="ac">ยกเลิก</button>`:`<select id="bsel" aria-label="สาขา">${S.br.map(b=>`<option value="${b.id}"${b.id==S.cb?' selected':''}>${esc(b.name)} [${b.id}]</option>`).join('')}</select><button data-a="ab">+ เพิ่มสาขา</button>`;
+const outB=()=>`<button data-a="out">ออกจากระบบ (${esc(me())})</button>`;
+const brHtml=()=>role!='all'?outB():adding?`<input type="text" id="nb" placeholder="ชื่อสาขาใหม่"><button data-a="as">บันทึก</button><button data-a="ac">ยกเลิก</button>`:`<select id="bsel" aria-label="สาขา">${S.br.map(b=>`<option value="${b.id}"${b.id==S.cb?' selected':''}>${esc(b.name)} [${b.id}]</option>`).join('')}</select><button data-a="ab">+ เพิ่มสาขา</button>${S.cb!='mgm'?`<button data-a="db">− ลบสาขา</button>`:''}${outB()}`;
 let P={},cur=today(),tab='d',watched='',subs=[],todayKey='',todaySub,timer,picking=false;
 function dayWatch(k,cb){return onSnapshot(doc(fs,'days',k),s=>{days[k]={done:{},by:{},note:{},...s.data()};cb()},fail)}
 function watch(){if(role!='all'){tab='d';cur=today()}const k=sc();if(k!=watched){watched=k;subs.forEach(u=>u());P={};
@@ -168,6 +169,7 @@ else if(a=='zm'){$('#zm img').src=el.src;$('#zm').style.display='flex'}
 else if(a=='zx'){$('#zm').style.display='none'}
 else if(a=='ab'){adding=1;R();$('#nb')?.focus()}
 else if(a=='ac'){adding=0;R()}
+else if(a=='db'){const b=S.br.find(x=>x.id==S.cb);if(role!='all'||!b||b.id=='mgm')return;if(!confirm('ลบสาขา '+b.name+' ออกจากรายการ?\nข้อมูลที่บันทึกไว้ไม่ถูกลบ แต่สาขานี้จะไม่แสดงอีก\n(ควรย้ายพนักงานของสาขานี้ไปสาขาอื่นก่อน)'))return;setDoc(doc(fs,'meta','app'),{del:arrayUnion(b.id)},{merge:true}).catch(fail);S.br=S.br.filter(x=>x.id!=b.id);S.cb='mgm';keep();R()}
 else if(a=='pr'){print()}
 else if(a=='out'){await signOut(auth);location.reload()}
 else if(a=='in'){signInWithEmailAndPassword(auth,(v=>v.includes('@')?v:v.replace(/[^0-9]/g,'')+'@qsc.com')($('#em').value.trim()),$('#pw').value).catch(()=>toast('เบอร์โทรหรือรหัสผ่านไม่ถูกต้อง'))}
@@ -184,7 +186,7 @@ try{role=(await getDoc(doc(fs,'users',me()))).data()?.branch||''}catch(e){role='
 if(!role){$('#app').innerHTML='<div class="card">บัญชีนี้ยังไม่ได้กำหนดสาขา กรุณาแจ้งผู้ดูแล <button class="bt" data-a="out">ออกจากระบบ</button></div>';return}
 if(role!='all')S.cb=role;
 document.body.classList.toggle('staff',role!='all');
-onSnapshot(doc(fs,'meta','app'),m=>{const base=[{id:'mgm',name:'MGM'},{id:'psn',name:'PSN (Phonsinuan)'}];S.br=base.concat(m.data()?.br||[]);if(role!='all')S.cb=role;else if(!S.br.some(b=>b.id==S.cb))S.cb='mgm';draw()},fail);R()});
+onSnapshot(doc(fs,'meta','app'),m=>{const base=[{id:'mgm',name:'MGM'},{id:'psn',name:'PSN (Phonsinuan)'}];const dl=m.data()?.del||[];S.br=base.concat(m.data()?.br||[]).filter(b=>b.id=='mgm'||!dl.includes(b.id));if(role!='all')S.cb=role;else if(!S.br.some(b=>b.id==S.cb))S.cb='mgm';draw()},fail);R()});
 setInterval(()=>role&&auth.currentUser&&watch(),30000);
 setInterval(banner,30000);
 try{if('Notification' in window&&Notification.permission=='default')document.addEventListener('click',()=>Notification.requestPermission(),{once:true})}catch(e){}
