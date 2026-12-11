@@ -45,7 +45,8 @@ textarea,input[type=text]{width:100%;font:inherit;font-size:14px;margin-top:6px;
 </head>
 <body>
 <header>
-<h1>Potato Corner <span id="bname">MGM</span> · ตารางงาน QSC</h1><div class="br noprint" id="bs"></div>
+<h1>Potato Corner <span id="bname">MGM</span> · ตารางงาน QSC</h1>
+<div class="noprint" id="ver" style="font-size:12px;opacity:.7;margin:2px 0">เวอร์ชัน v01 · อัปเดต 11 ธ.ค. 2569</div><div class="br noprint" id="bs"></div>
 <div class="sub" id="pg"></div><div class="bar"><i id="pb"></i></div>
 <div class="tabs"><button data-a="tab" data-v="d">งานวันนี้</button><button data-a="tab" data-v="m">ประจำเดือน</button><button data-a="tab" data-v="r">รายงาน</button></div>
 </header>
@@ -169,7 +170,7 @@ else if(a=='zm'){$('#zm img').src=el.src;$('#zm').style.display='flex'}
 else if(a=='zx'){$('#zm').style.display='none'}
 else if(a=='ab'){adding=1;R();$('#nb')?.focus()}
 else if(a=='ac'){adding=0;R()}
-else if(a=='db'){const b=S.br.find(x=>x.id==S.cb);if(role!='all'||!b||b.id=='mgm')return;if(!confirm('ลบสาขา '+b.name+' ออกจากรายการ?\nข้อมูลที่บันทึกไว้ไม่ถูกลบ แต่สาขานี้จะไม่แสดงอีก\n(ควรย้ายพนักงานของสาขานี้ไปสาขาอื่นก่อน)'))return;setDoc(doc(fs,'meta','app'),{del:arrayUnion(b.id)},{merge:true}).catch(fail);S.br=S.br.filter(x=>x.id!=b.id);S.cb='mgm';keep();R()}
+else if(a=='db'){const b=S.br.find(x=>x.id==S.cb);if(role!='all'||!b||b.id=='mgm')return;if(!confirm('ลบสาขา '+b.name+' ออกจากรายการ?\nข้อมูลที่บันทึกไว้ไม่ถูกลบ แต่สาขานี้จะไม่แสดงอีก\n(ควรย้ายพนักงานของสาขานี้ไปสาขาอื่นก่อน)'))return;try{const ref=doc(fs,'meta','app');const m0=(await getDoc(ref)).data()||{};await setDoc(ref,{del:arrayUnion(b.id),br:(m0.br||[]).filter(x=>x.id!=b.id)},{merge:true});S.br=S.br.filter(x=>x.id!=b.id);S.cb='mgm';keep();toast('ลบสาขา '+b.name+' แล้ว');R()}catch(e){fail(e)}}
 else if(a=='pr'){print()}
 else if(a=='out'){await signOut(auth);location.reload()}
 else if(a=='in'){signInWithEmailAndPassword(auth,(v=>v.includes('@')?v:v.replace(/[^0-9]/g,'')+'@qsc.com')($('#em').value.trim()),$('#pw').value).catch(()=>toast('เบอร์โทรหรือรหัสผ่านไม่ถูกต้อง'))}
@@ -182,7 +183,7 @@ if(t.id=='bsel'){S.cb=t.value;keep();t.blur();R()}
 else if(t.tagName=='TEXTAREA'){write(sc(),{note:{[id]:t.value}})}
 else if(t.dataset.f){write(sc(),{[t.dataset.f]:t.value})}});
 onAuthStateChanged(auth,async u=>{$('#login').hidden=!!u;if(!u)return;
-try{role=(await getDoc(doc(fs,'users',me()))).data()?.branch||''}catch(e){role=''}
+try{role=String((await getDoc(doc(fs,'users',me()))).data()?.branch||'').trim().toLowerCase()}catch(e){role=''}
 if(!role){$('#app').innerHTML='<div class="card">บัญชีนี้ยังไม่ได้กำหนดสาขา กรุณาแจ้งผู้ดูแล <button class="bt" data-a="out">ออกจากระบบ</button></div>';return}
 if(role!='all')S.cb=role;
 document.body.classList.toggle('staff',role!='all');
