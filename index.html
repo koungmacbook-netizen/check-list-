@@ -48,7 +48,7 @@ textarea,input[type=text]{width:100%;font:inherit;font-size:14px;margin-top:6px;
 <div class="sub" id="pg"></div><div class="bar"><i id="pb"></i></div>
 <div class="tabs"><button data-a="tab" data-v="d">งานวันนี้</button><button data-a="tab" data-v="m">ประจำเดือน</button><button data-a="tab" data-v="r">รายงาน</button></div>
 </header>
-<div id="login" class="card" hidden><b>เข้าสู่ระบบพนักงาน</b><input type="text" id="em" placeholder="อีเมล" autocomplete="username"><input type="password" id="pw" placeholder="รหัสผ่าน" autocomplete="current-password" style="width:100%;font:inherit;margin-top:6px;padding:6px 8px"><p><button class="bt" data-a="in">เข้าสู่ระบบ</button></p></div>
+<div id="login" class="card" hidden><b>เข้าสู่ระบบพนักงาน</b><input type="text" id="em" inputmode="tel" placeholder="เบอร์โทร เช่น 020xxxxxxxx" autocomplete="username"><input type="password" id="pw" placeholder="รหัสผ่าน" autocomplete="current-password" style="width:100%;font:inherit;margin-top:6px;padding:6px 8px"><p><button class="bt" data-a="in">เข้าสู่ระบบ</button></p></div>
 <div id="bn"></div>
 <main id="app"></main>
 <div id="zm" data-a="zx"><img alt=""></div><div id="ts"></div>
@@ -168,7 +168,7 @@ else if(a=='ab'){adding=1;R();$('#nb')?.focus()}
 else if(a=='ac'){adding=0;R()}
 else if(a=='pr'){print()}
 else if(a=='out'){await signOut(auth);location.reload()}
-else if(a=='in'){signInWithEmailAndPassword(auth,$('#em').value.trim(),$('#pw').value).catch(()=>toast('อีเมลหรือรหัสผ่านไม่ถูกต้อง'))}
+else if(a=='in'){signInWithEmailAndPassword(auth,(v=>v.includes('@')?v:v.replace(/[^0-9]/g,'')+'@qsc.com')($('#em').value.trim()),$('#pw').value).catch(()=>toast('เบอร์โทรหรือรหัสผ่านไม่ถูกต้อง'))}
 else if(a=='as'){const n=$('#nb').value.trim();if(!n)return toast('กรอกชื่อสาขาก่อน');const id='b'+Date.now().toString(36);setDoc(doc(fs,'meta','app'),{br:arrayUnion({id,name:n})},{merge:true}).catch(fail);S.br.push({id,name:n});S.cb=id;adding=0;keep();R()}});
 document.addEventListener('click',e=>{const t=e.target;if(t.type!='file')return;picking=true;const id=t.closest('.t').dataset.id,k=sc();
 t.onchange=async()=>{for(const f of t.files){const u=await shrink(f);if(u)addDoc(collection(fs,'photos'),{sc:k,task:id,u,at:Date.now(),by:me()}).catch(fail)}picking=false;draw()}});
