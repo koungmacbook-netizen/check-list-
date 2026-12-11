@@ -40,6 +40,7 @@ textarea,input[type=text]{width:100%;font:inherit;font-size:14px;margin-top:6px;
 #zm{display:none;position:fixed;inset:0;background:#000d;z-index:20;align-items:center;justify-content:center}#zm img{max-width:96%;max-height:92%}
 #ts{position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--tx);color:var(--bg);padding:12px;border-radius:10px;display:none;z-index:30;text-align:center}
 @media print{header .tabs,.nv,#bn,.noprint{display:none}body{padding:0}header{position:static}}
+.staff .tabs,.staff .nv button{display:none}
 </style>
 </head>
 <body>
@@ -55,7 +56,7 @@ textarea,input[type=text]{width:100%;font:inherit;font-size:14px;margin-top:6px;
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/12.9.0/firebase-app.js';
 import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/12.9.0/firebase-auth.js';
-import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,collection,query,where,onSnapshot,setDoc,addDoc,deleteDoc,arrayUnion} from 'https://www.gstatic.com/firebasejs/12.9.0/firebase-firestore.js';
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,collection,query,where,onSnapshot,setDoc,addDoc,deleteDoc,arrayUnion,getDoc} from 'https://www.gstatic.com/firebasejs/12.9.0/firebase-firestore.js';
 const app=initializeApp({apiKey:"AIzaSyCteOS3RmPJfihzES0IJWO6aP2vukmZR4I",authDomain:"check-list-bd8be.firebaseapp.com",projectId:"check-list-bd8be",storageBucket:"check-list-bd8be.firebasestorage.app",messagingSenderId:"378822403075",appId:"1:378822403075:web:703de5ac0e06b74e3a1a36"});
 const auth=getAuth(app),fs=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
 const $=s=>document.querySelector(s);
@@ -121,6 +122,7 @@ let S={br:[{id:'mgm',name:'MGM'},{id:'psn',name:'PSN (Phonsinuan)'}],cb:'mgm'};
 try{S.cb=localStorage.getItem('qsc-branch')||'mgm'}catch(e){}
 const keep=()=>{try{localStorage.setItem('qsc-branch',S.cb)}catch(e){}};
 const days={};
+let role='';
 const D=k=>days[k]||{done:{},by:{},note:{}};
 const fail=e=>toast('เชื่อมต่อฐานข้อมูลไม่สำเร็จ: '+e.code);
 const write=(k,data)=>setDoc(doc(fs,'days',k),data,{merge:true}).catch(fail);
@@ -128,15 +130,15 @@ const me=()=>auth.currentUser.email.split('@')[0];
 const pre=()=>S.cb=='mgm'?'':S.cb+'~';
 const bn=()=>(S.br.find(b=>b.id==S.cb)||S.br[0]).name;
 let adding=0;
-const brHtml=()=>adding?`<input type="text" id="nb" placeholder="ชื่อสาขาใหม่"><button data-a="as">บันทึก</button><button data-a="ac">ยกเลิก</button>`:`<select id="bsel" aria-label="สาขา">${S.br.map(b=>`<option value="${b.id}"${b.id==S.cb?' selected':''}>${esc(b.name)}</option>`).join('')}</select><button data-a="ab">+ เพิ่มสาขา</button>`;
+const brHtml=()=>role!='all'?'':adding?`<input type="text" id="nb" placeholder="ชื่อสาขาใหม่"><button data-a="as">บันทึก</button><button data-a="ac">ยกเลิก</button>`:`<select id="bsel" aria-label="สาขา">${S.br.map(b=>`<option value="${b.id}"${b.id==S.cb?' selected':''}>${esc(b.name)} [${b.id}]</option>`).join('')}</select><button data-a="ab">+ เพิ่มสาขา</button>`;
 let P={},cur=today(),tab='d',watched='',subs=[],todayKey='',todaySub,timer,picking=false;
 function dayWatch(k,cb){return onSnapshot(doc(fs,'days',k),s=>{days[k]={done:{},by:{},note:{},...s.data()};cb()},fail)}
-function watch(){const k=sc();if(k!=watched){watched=k;subs.forEach(u=>u());P={};
+function watch(){if(role!='all'){tab='d';cur=today()}const k=sc();if(k!=watched){watched=k;subs.forEach(u=>u());P={};
 subs=[dayWatch(k,draw),onSnapshot(query(collection(fs,'photos'),where('sc','==',k)),q=>{P={};q.docs.map(x=>({k:x.id,...x.data()})).sort((a,b)=>a.at-b.at).forEach(p=>(P[p.task]=P[p.task]||[]).push(p));draw()},fail)]}
 const t=pre()+today();if(t!=todayKey){todayKey=t;todaySub&&todaySub();todaySub=dayWatch(t,banner)}}
 const typing=()=>document.activeElement?.matches('input:not([type=file]),textarea,select');
-function draw(){clearTimeout(timer);if(!auth.currentUser)return;if(picking||(typing()&&!adding)){timer=setTimeout(draw,800);return}paint()}
-const R=()=>{if(!auth.currentUser)return;watch();paint()};
+function draw(){clearTimeout(timer);if(!auth.currentUser||!role)return;if(picking||(typing()&&!adding)){timer=setTimeout(draw,800);return}paint()}
+const R=()=>{if(!auth.currentUser||!role)return;watch();paint()};
 const shrink=f=>new Promise(r=>{const i=new Image,u=URL.createObjectURL(f);i.onload=()=>{const s=Math.min(1,900/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);r(c.toDataURL('image/jpeg',.72))};i.onerror=()=>r(null);i.src=u});
 const toast=m=>{const t=$('#ts');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2600)};
 const hm=ts=>new Date(ts).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
@@ -177,9 +179,13 @@ document.addEventListener('change',e=>{const t=e.target,id=t.closest('.t')?.data
 if(t.id=='bsel'){S.cb=t.value;keep();t.blur();R()}
 else if(t.tagName=='TEXTAREA'){write(sc(),{note:{[id]:t.value}})}
 else if(t.dataset.f){write(sc(),{[t.dataset.f]:t.value})}});
-onAuthStateChanged(auth,u=>{$('#login').hidden=!!u;if(!u)return;
-onSnapshot(doc(fs,'meta','app'),m=>{const base=[{id:'mgm',name:'MGM'},{id:'psn',name:'PSN (Phonsinuan)'}];S.br=base.concat(m.data()?.br||[]);if(!S.br.some(b=>b.id==S.cb))S.cb='mgm';draw()},fail);R()});
-setInterval(()=>auth.currentUser&&watch(),30000);
+onAuthStateChanged(auth,async u=>{$('#login').hidden=!!u;if(!u)return;
+try{role=(await getDoc(doc(fs,'users',me()))).data()?.branch||''}catch(e){role=''}
+if(!role){$('#app').innerHTML='<div class="card">บัญชีนี้ยังไม่ได้กำหนดสาขา กรุณาแจ้งผู้ดูแล <button class="bt" data-a="out">ออกจากระบบ</button></div>';return}
+if(role!='all')S.cb=role;
+document.body.classList.toggle('staff',role!='all');
+onSnapshot(doc(fs,'meta','app'),m=>{const base=[{id:'mgm',name:'MGM'},{id:'psn',name:'PSN (Phonsinuan)'}];S.br=base.concat(m.data()?.br||[]);if(role!='all')S.cb=role;else if(!S.br.some(b=>b.id==S.cb))S.cb='mgm';draw()},fail);R()});
+setInterval(()=>role&&auth.currentUser&&watch(),30000);
 setInterval(banner,30000);
 try{if('Notification' in window&&Notification.permission=='default')document.addEventListener('click',()=>Notification.requestPermission(),{once:true})}catch(e){}
 </script>
