@@ -61,12 +61,17 @@ body:has(#login:not([hidden])) header{display:none}
 .lgb{font:inherit;font-size:12px;border:1.5px solid #17894a;color:#17894a;background:transparent;border-radius:999px;padding:1px 10px;cursor:pointer;margin-left:6px}
 .sv{font:inherit;border:0;background:#2a1d12;color:#fff;border-radius:8px;padding:0 8px;cursor:pointer;margin-left:6px}
 #sp{font:inherit;cursor:pointer;border:2px solid var(--tx);background:var(--cd);color:var(--tx);border-radius:10px;padding:6px 12px;font-weight:600}
+.gh{font-weight:800;margin:12px 0 0;padding:4px 10px;background:var(--yl);color:#2a1d12;border-radius:8px}
+.ed .g2{border:1px dashed var(--mu);border-radius:10px;padding:8px;margin:8px 0}
+.ed .r2{display:flex;gap:6px;align-items:center;margin:4px 0}.ed .r2 input[type=text]{margin:0;flex:1}.ed .r2 select{font:inherit;padding:6px;border-radius:8px}
+.ed button{font:inherit;border:2px solid var(--tx);background:var(--cd);color:var(--tx);border-radius:10px;padding:6px 10px;cursor:pointer;font-weight:600}
+.ed .x{border:0;background:none;color:var(--rd);padding:2px 8px}.staff .edonly{display:none}
 </style>
 </head>
 <body>
 <header>
 <h1>Potato Corner <span id="bname">MGM</span> · ตารางงาน QSC</h1>
-<div class="noprint" id="ver" style="font-size:12px;opacity:.7;margin:2px 0">เวอร์ชัน v05 · อัปเดต 14 ธ.ค. 2569 <button class="lgb" data-a="lang">ລາວ / ไทย</button></div><div class="br noprint" id="bs"></div><div class="br noprint"><button data-a="sp" id="sp"></button></div>
+<div class="noprint" id="ver" style="font-size:12px;opacity:.7;margin:2px 0">เวอร์ชัน v06 · อัปเดต 14 ธ.ค. 2569 <button class="lgb" data-a="lang">ລາວ / ไทย</button></div><div class="br noprint" id="bs"></div><div class="br noprint"><button data-a="sp" id="sp"></button></div>
 <div class="sub" id="pg"></div><div class="bar"><i id="pb"></i></div>
 <div class="tabs"><button data-a="tab" data-v="d">งานวันนี้</button><button data-a="tab" data-v="m">ประจำเดือน</button><button data-a="tab" data-v="r">รายงาน</button></div>
 </header>
@@ -151,7 +156,10 @@ const M=[
 ['k4','m','ตรวจแมลงและสัตว์พาหะ กลิ่นหนู แมลงสาบ ทั้งร้าน','ข้อ C2.f · พบแล้วตัดทั้งหัวข้อ 5 คะแนน',0,1],
 ['k5','m','ตรวจ Pay-in Slip ครบ 3 เดือนย้อนหลัง','ข้อ B4.g',0,1],
 ['k6','m','ตรวจตัวเองตามแบบฟอร์ม QSC ก่อนผู้ตรวจมา แนบรูปจุดเสี่ยง','เป้า 90% ขึ้นไป (รอบ 8/12: 85% ระดับ Standard ไม่มีอินเซนทีฟ)',0,1]];
-const T=d=>{const w=new Date(d+'T00:00').getDay();return B.concat([['w'+w,'w',...DEEP[w]]])};
+let CT={};
+const ctList=()=>(CT[S.cb]||[]);
+const cust=()=>ctList().flatMap(g=>(g.subs||[]).map(s=>['x'+g.id+'_'+s.id,g.slot,s.t,'หัวข้อ: '+g.title,0,s.p?1:0,g.id]));
+const T=d=>{const w=new Date(d+'T00:00').getDay();return B.concat([['w'+w,'w',...DEEP[w]]],cust())};
 let S={br:[{id:'mgm',name:'MGM'},{id:'psn',name:'PSN (Phonsinuan)'}],cb:'mgm'};
 try{S.cb=localStorage.getItem('qsc-branch')||'mgm'}catch(e){}
 const keep=()=>{try{localStorage.setItem('qsc-branch',S.cb)}catch(e){}};
@@ -173,7 +181,7 @@ S.sp=getJ('qsc-sound')?1:0;S.v=getJ('qsc-spoken')||{};
 const setSp=()=>{const e=$('#sp');if(e)e.textContent=S.sp?(LO?'🔊 ສຽງເຕືອນ: ເປີດ (ກົດເພື່ອປິດ)':'🔊 เสียงเตือน: เปิด (กดเพื่อปิด)'):(LO?'🔇 ສຽງເຕືອນ: ປິດ (ກົດເພື່ອເປີດ)':'🔇 เสียงเตือน: ปิด (กดเพื่อเปิด)')};
 let adding=0;
 const outB=()=>`<button data-a="out">ออกจากระบบ (${esc(me())})</button>`;
-const brHtml=()=>role!='all'?outB():adding?`<input type="text" id="nb" placeholder="ชื่อสาขาใหม่"><button data-a="as">บันทึก</button><button data-a="ac">ยกเลิก</button>`:`<select id="bsel" aria-label="สาขา">${S.br.map(b=>`<option value="${b.id}"${b.id==S.cb?' selected':''}>${esc(b.name)} [${b.id}]</option>`).join('')}</select><button data-a="ab">+ เพิ่มสาขา</button>${S.cb!='mgm'?`<button data-a="db">− ลบสาขา</button>`:''}${outB()}`;
+const brHtml=()=>role!='all'?outB():adding?`<input type="text" id="nb" placeholder="ชื่อสาขาใหม่"><button data-a="as">บันทึก</button><button data-a="ac">ยกเลิก</button>`:`<select id="bsel" aria-label="สาขา">${S.br.map(b=>`<option value="${b.id}"${b.id==S.cb?' selected':''}>${esc(b.name)} [${b.id}]</option>`).join('')}</select><button data-a="ab">+ เพิ่มสาขา</button><button data-a="ed">✏️ หัวข้องาน</button>${S.cb!='mgm'?`<button data-a="db">− ลบสาขา</button>`:''}${outB()}`;
 let P={},cur=today(),tab='d',watched='',subs=[],todayKey='',todaySub,timer,picking=false;
 function dayWatch(k,cb){return onSnapshot(doc(fs,'days',k),s=>{days[k]={done:{},by:{},note:{},...s.data()};cb()},fail)}
 function watch(){if(role!='all'){tab='d';cur=today()}const k=sc();if(k!=watched){watched=k;subs.forEach(u=>u());P={};
@@ -191,8 +199,10 @@ function tk(t,d){const [id,,ti,sd,pt,ph]=t,ok=d.done[id],ps=P[id]||[];
 return `<div class="t${ok?' ok':''}" data-id="${id}"><button class="ck" data-a="ck" aria-label="เสร็จแล้ว">${ok?'✓':''}</button><div class="b"><b>${esc(LO&&LT[id]||ti)}</b><small>${esc(LO?(sd.startsWith('ข้อ')?sd.split(' · ')[0].replace('ข้อ ','ຂໍ້ '):''):sd)}</small>${pt?'<span class="w">⚠ ถูกหักในการตรวจล่าสุด</span>':''}${ph?'<span class="w">📷 ต้องแนบรูป</span>':''}${ok?`<small>เสร็จเมื่อ ${hm(ok)} โดย ${esc(d.by[id]||'-')}</small>`:''}<div class="g">${ps.map(p=>`<span class="th"><img src="${p.u}" alt="รูปประกอบ" data-a="zm"><i data-a="rm" data-k="${p.k}">×</i></span>`).join('')}<label class="ad">📷 แนบรูป<input type="file" accept="image/*" multiple hidden></label></div><textarea rows="1" placeholder="บันทึกหรือปัญหาที่พบ (ไม่บังคับ)">${esc(d.note[id]||'')}</textarea></div></div>`}
 function progress(){const d=D(sc()),l=list(),n=l.filter(t=>d.done[t[0]]).length;$('#pg').textContent=`เสร็จ ${n} จาก ${l.length} งาน`;$('#pb').style.width=(l.length?n/l.length*100:0)+'%'}
 function nav(){const dt=new Date(cur+'T00:00');return `<div class="nv"><button data-a="nv" data-v="-1">◀</button><b>${tab=='m'?(LO?'ເດືອນ ':'เดือน ')+dt.toLocaleDateString(LOC,{month:'long',year:'numeric'}):(LO?'ວັນ':'วัน')+DN[dt.getDay()]+(LO?' ທີ ':'ที่ ')+dt.toLocaleDateString(LOC,{day:'numeric',month:'long',year:'numeric'})}</b><button data-a="nv" data-v="1">▶</button><button data-a="nv" data-v="0">วันนี้</button></div>`}
+const edHtml=()=>{const op=SL.map(([s,l])=>`<option value="${s}">${l}</option>`).join('');return `<div class="card ed noprint"><b>✏️ หัวข้องานเพิ่มเติมของสาขา ${esc(bn())}</b><br><small>เพิ่มหัวข้อ เช่น "Cost ชิป" แล้วเพิ่มรายการตรวจย่อยใต้หัวข้อ จะขึ้นให้พนักงานติ๊กและแนบรูปทุกวัน</small>`+ctList().map(g=>`<div class="g2"><div class="r2"><b style="flex:1">📌 ${esc(g.title)} <small>(${esc((SL.find(x=>x[0]==g.slot)||[,''])[1])})</small></b><button class="x" data-a="gdel" data-g="${g.id}">ลบหัวข้อ</button></div>`+(g.subs||[]).map(s=>`<div class="r2"><span style="flex:1">• ${esc(s.t)}${s.p?' 📷':''}</span><button class="x" data-a="sdel" data-g="${g.id}" data-s="${s.id}">✕</button></div>`).join('')+`<div class="r2"><input type="text" data-si="${g.id}" placeholder="หัวข้อย่อยที่ต้องตรวจ"><label><input type="checkbox" data-sp="${g.id}"> 📷</label><button data-a="sadd" data-g="${g.id}">+ เพิ่ม</button></div></div>`).join('')+`<div class="r2"><input type="text" id="gt" placeholder="ชื่อหัวข้อใหม่ เช่น Cost ชิป"><select id="gs">${op}</select><button data-a="gadd">+ หัวข้อ</button></div><small>📷 = ต้องแนบรูปก่อนติ๊กเสร็จ</small></div>`};
+const saveCt=()=>{S.ct=S.ct||{};setDoc(doc(fs,'meta','app'),{ct:{[S.cb]:ctList()}},{merge:true}).catch(fail);R()};
 function paint(){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v==tab));const d=D(sc());let h=nav();
-if(tab=='d'){const w=new Date(cur+'T00:00').getDay();SL.forEach(([s,l,t])=>{const ts=T(cur).filter(x=>x[1]==s);h+=`<h2><span>${l}${s=='w'?' · '+(LO?'ວັນ':'วัน')+DN[w]:''}</span><span>${t} น. <button class="sv" data-a="sv" data-l="${l}">🔊 ${LO?'ຟັງ':'ฟัง'}</button></span></h2>`+ts.map(x=>tk(x,d)).join('')})}
+if(tab=='d'){const w=new Date(cur+'T00:00').getDay();SL.forEach(([s,l,t])=>{const all=T(cur).filter(x=>x[1]==s),ts=all.filter(x=>!x[6]),gs=ctList().filter(g=>g.slot==s&&all.some(x=>x[6]==g.id));h+=`<h2><span>${l}${s=='w'?' · '+(LO?'ວັນ':'วัน')+DN[w]:''}</span><span>${t} น. <button class="sv" data-a="sv" data-l="${l}">🔊 ${LO?'ຟັງ':'ฟัง'}</button></span></h2>`+ts.map(x=>tk(x,d)).join('')+gs.map(g=>`<div class="gh">📌 ${esc(g.title)}</div>`+all.filter(x=>x[6]==g.id).map(x=>tk(x,d)).join('')).join('')});if(role=='all'&&S.ed)h=nav()+edHtml()+h.slice(nav().length)}
 else if(tab=='m'){h+=`<div class="card"><b>ผลตรวจ QSC ล่าสุด 8/12/2026 = 85%</b><br><small>Quality 25/35 · Service 29/30 · Cleanliness 31/35 · ต่ำกว่า 90% จึงไม่ได้อินเซนทีฟ</small></div>`+M.map(x=>tk(x,d)).join('')}
 else{h+=report(d)}
 $('#app').innerHTML=h;$('#bname').textContent=bn();$('#bs').innerHTML=brHtml();progress();setSp();banner()}
@@ -216,13 +226,18 @@ else if(a=='zx'){$('#zm').style.display='none'}
 else if(a=='ab'){adding=1;R();$('#nb')?.focus()}
 else if(a=='ac'){adding=0;R()}
 else if(a=='db'){const b=S.br.find(x=>x.id==S.cb);if(role!='all'||!b||b.id=='mgm')return;if(!confirm('ลบสาขา '+b.name+' ออกจากรายการ?\nข้อมูลที่บันทึกไว้ไม่ถูกลบ แต่สาขานี้จะไม่แสดงอีก\n(ควรย้ายพนักงานของสาขานี้ไปสาขาอื่นก่อน)'))return;try{const ref=doc(fs,'meta','app');const m0=(await getDoc(ref)).data()||{};await setDoc(ref,{del:arrayUnion(b.id),br:(m0.br||[]).filter(x=>x.id!=b.id)},{merge:true});S.br=S.br.filter(x=>x.id!=b.id);S.cb='mgm';keep();toast('ลบสาขา '+b.name+' แล้ว');R()}catch(e){fail(e)}}
+else if(a=='ed'){S.ed=!S.ed;tab='d';R()}
+else if(a=='gadd'){if(role!='all')return;const t=$('#gt').value.trim();if(!t)return toast('กรอกชื่อหัวข้อก่อน');(CT[S.cb]=ctList()).push({id:Date.now().toString(36),slot:$('#gs').value,title:t,subs:[]});saveCt()}
+else if(a=='sadd'){if(role!='all')return;const g=ctList().find(x=>x.id==el.dataset.g),i=document.querySelector(`[data-si="${el.dataset.g}"]`),t=i.value.trim();if(!g)return;if(!t)return toast('กรอกหัวข้อย่อยก่อน');(g.subs=g.subs||[]).push({id:Date.now().toString(36),t,p:document.querySelector(`[data-sp="${el.dataset.g}"]`).checked?1:0});saveCt()}
+else if(a=='gdel'){if(role!='all'||!confirm('ลบหัวข้อนี้และหัวข้อย่อยทั้งหมด?'))return;CT[S.cb]=ctList().filter(x=>x.id!=el.dataset.g);saveCt()}
+else if(a=='sdel'){if(role!='all')return;const g=ctList().find(x=>x.id==el.dataset.g);if(!g)return;g.subs=(g.subs||[]).filter(x=>x.id!=el.dataset.s);saveCt()}
 else if(a=='sv'){speak(el.dataset.l);setTimeout(()=>speak(el.dataset.l,1),7000)}
 else if(a=='sp'){S.sp=S.sp?0:1;putJ('qsc-sound',S.sp);setSp();if(S.sp)speak('')}
 else if(a=='lang'){try{localStorage.setItem('qsc-lang',LO?'th':'lo')}catch(e){}location.reload()}
 else if(a=='pr'){print()}
 else if(a=='out'){await signOut(auth);location.reload()}
 else if(a=='in'){signInWithEmailAndPassword(auth,(v=>v.includes('@')?v:v.replace(/[^0-9]/g,'')+'@qsc.com')($('#em').value.trim()),$('#pw').value).catch(()=>toast('เบอร์โทรหรือรหัสผ่านไม่ถูกต้อง'))}
-else if(a=='as'){const n=$('#nb').value.trim();if(!n)return toast('กรอกชื่อสาขาก่อน');const id='b'+Date.now().toString(36);setDoc(doc(fs,'meta','app'),{br:arrayUnion({id,name:n})},{merge:true}).catch(fail);S.br.push({id,name:n});S.cb=id;adding=0;keep();R()}});
+else if(a=='as'){const n=$('#nb').value.trim();if(!n)return toast('กรอกชื่อสาขาก่อน');const id='b'+Date.now().toString(36);setDoc(doc(fs,'meta','app'),{br:arrayUnion({id,name:n})},{merge:true}).catch(fail);S.br.push({id,name:n});S.cb=id;adding=0;S.ed=1;keep();R();toast('เพิ่มสาขาแล้ว เพิ่มหัวข้องานของสาขานี้ได้ด้านล่าง')}});
 document.addEventListener('click',e=>{const t=e.target;if(t.type!='file')return;picking=true;const id=t.closest('.t').dataset.id,k=sc();
 t.onchange=async()=>{for(const f of t.files){const u=await shrink(f);if(u)addDoc(collection(fs,'photos'),{sc:k,task:id,u,at:Date.now(),by:me()}).catch(fail)}picking=false;draw()}});
 addEventListener('focus',()=>setTimeout(()=>picking=false,3000));
@@ -235,7 +250,7 @@ try{role=String((await getDoc(doc(fs,'users',me()))).data()?.branch||'').trim().
 if(!role){$('#app').innerHTML='<div class="card">บัญชีนี้ยังไม่ได้กำหนดสาขา กรุณาแจ้งผู้ดูแล <button class="bt" data-a="out">ออกจากระบบ</button></div>';return}
 if(role!='all')S.cb=role;
 document.body.classList.toggle('staff',role!='all');
-onSnapshot(doc(fs,'meta','app'),m=>{const base=[{id:'mgm',name:'MGM'},{id:'psn',name:'PSN (Phonsinuan)'}];const dl=m.data()?.del||[];S.br=base.concat(m.data()?.br||[]).filter(b=>b.id=='mgm'||!dl.includes(b.id));if(role!='all')S.cb=role;else if(!S.br.some(b=>b.id==S.cb))S.cb='mgm';draw()},fail);R()});
+onSnapshot(doc(fs,'meta','app'),m=>{const base=[{id:'mgm',name:'MGM'},{id:'psn',name:'PSN (Phonsinuan)'}];const dl=m.data()?.del||[];CT=m.data()?.ct||{};S.br=base.concat(m.data()?.br||[]).filter(b=>b.id=='mgm'||!dl.includes(b.id));if(role!='all')S.cb=role;else if(!S.br.some(b=>b.id==S.cb))S.cb='mgm';draw()},fail);R()});
 document.addEventListener('keydown',e=>{if(e.key=='Enter'&&(e.target.id=='pw'||e.target.id=='em'))document.querySelector('#login .go')?.click()});
 setInterval(()=>role&&auth.currentUser&&watch(),30000);
 setInterval(banner,30000);
